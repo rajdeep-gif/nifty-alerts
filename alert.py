@@ -26,7 +26,7 @@ SEND_TEST    = os.environ.get("INPUT_SEND_TEST", "false").lower() == "true"
 
 RSI_LEN      = 14
 RSI_BUFFER   = 0.5
-POLL_SECONDS = 25
+POLL_SECONDS = 45
 
 def send_alarm(title, body):
     url = f"https://ntfy.sh/{NTFY_TOPIC}"
