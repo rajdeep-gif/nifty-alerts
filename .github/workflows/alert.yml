@@ -1,0 +1,79 @@
+name: Nifty RSI Live Alert
+
+on:
+  workflow_dispatch:
+    inputs:
+      instrument:
+        description: "Track Option or Nifty Spot?"
+        type: choice
+        options: [OPTION, NIFTY_SPOT]
+        default: OPTION
+      expiry:
+        description: "Expiry (DDMMMYYYY, e.g., 05JAN2027)"
+        type: string
+        default: "05JAN2027"
+      strike:
+        description: "Option Strike (e.g., 25500)"
+        type: string
+        default: "25500"
+      opt_type:
+        description: "Option Type"
+        type: choice
+        options: [PE, CE]
+        default: PE
+      timeframe:
+        description: "Candle Timeframe"
+        type: choice
+        options: [FIVE_MINUTE, FIFTEEN_MINUTE, ONE_HOUR]
+        default: ONE_HOUR
+      target_rsi:
+        description: "Target RSI(14) Level"
+        type: string
+        default: "40"
+      trigger_mode:
+        description: "Trigger Condition"
+        type: choice
+        options: [ANY_HIT, BELOW_OR_EQUAL, ABOVE_OR_EQUAL]
+        default: ANY_HIT
+      run_minutes:
+        description: "How many minutes to run (max 350)"
+        type: string
+        default: "120"
+      send_test:
+        description: "Send test alarm on start?"
+        type: choice
+        options: ["true", "false"]
+        default: "true"
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: pip install smartapi-python pyotp requests pandas numpy logzero
+
+      - name: Run Live Alert Scanner
+        env:
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          INPUT_INSTRUMENT: ${{ github.event.inputs.instrument }}
+          INPUT_EXPIRY: ${{ github.event.inputs.expiry }}
+          INPUT_STRIKE: ${{ github.event.inputs.strike }}
+          INPUT_OPT_TYPE: ${{ github.event.inputs.opt_type }}
+          INPUT_TIMEFRAME: ${{ github.event.inputs.timeframe }}
+          INPUT_TARGET_RSI: ${{ github.event.inputs.target_rsi }}
+          INPUT_TRIGGER_MODE: ${{ github.event.inputs.trigger_mode }}
+          INPUT_RUN_MINUTES: ${{ github.event.inputs.run_minutes }}
+          INPUT_SEND_TEST: ${{ github.event.inputs.send_test }}
+        run: python alert.py
