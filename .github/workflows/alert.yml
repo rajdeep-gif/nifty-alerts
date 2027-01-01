@@ -58,7 +58,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install Dependencies
-        run: pip install smartapi-python pyotp requests pandas numpy logzero
+        run: pip install smartapi-python websocket-client pycryptodome pyotp requests pandas numpy logzero
+
 
       - name: Run Live Alert Scanner
         env:
