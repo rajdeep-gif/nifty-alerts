@@ -151,7 +151,9 @@ while time.time() < end_time:
 
         curr_rsi = float(rsi_series.iloc[-1])
         prev_rsi = float(rsi_series.iloc[-2])
-        curr_bucket = (ist_now.hour * 60 + ist_now.minute) // CANDLE_MINS
+        mins_since_open = (ist_now.hour * 60 + ist_now.minute) - (9 * 60 + 15)
+        curr_bucket = mins_since_open // CANDLE_MINS
+
 
         print(f"[{hhmm} IST] {SYMBOL} | LTP: {curr_ltp:.2f} | {TIMEFRAME} RSI: {curr_rsi:.2f}", flush=True)
 
