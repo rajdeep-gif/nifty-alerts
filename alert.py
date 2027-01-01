@@ -29,10 +29,12 @@ RSI_BUFFER   = 0.5
 POLL_SECONDS = 45
 
 def send_alarm(title, body):
-    url = f"https://ntfy.sh/{NTFY_TOPIC}"
-    headers = {"Title": title, "Priority": "urgent", "Tags": "rotating_light"}
+    topic = NTFY_TOPIC.strip().replace("https://ntfy.sh/", "").strip("/")
+    url = f"https://ntfy.sh/{topic}"
+    headers = {"Title": title, "Priority": "5", "Tags": "rotating_light"}
     r = requests.post(url, data=body.encode("utf-8"), headers=headers, timeout=10)
-    print(f"  -> ntfy sent (HTTP {r.status_code}): {body}", flush=True)
+    print(f"  -> ntfy sent (HTTP {r.status_code}): {r.text.strip()}", flush=True)
+
 
 def find_option_token(expiry_str, strike, opt_type):
     url = "https://margincalculator.angelone.in/OpenAPI_File/files/OpenAPIScripMaster.json"
